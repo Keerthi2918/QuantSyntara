@@ -1,0 +1,23 @@
+name: QuantSyntara CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build C++ targets
+        run: cmake --build build --parallel 2
+      - name: Run C++ tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Run Python tests
+        run: python -m unittest discover -s python -t python -p 'test_*.py' -v

@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.16)
+project(QuantSyntara VERSION 1.0.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(quantcore cpp/quantcore/order_book.cpp)
+target_include_directories(quantcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cpp/quantcore)
+
+add_executable(quantcore_demo cpp/apps/quantcore_demo.cpp)
+target_link_libraries(quantcore_demo PRIVATE quantcore)
+add_executable(latencyx_benchmark cpp/apps/latencyx_benchmark.cpp)
+target_link_libraries(latencyx_benchmark PRIVATE quantcore)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(quantcore_tests cpp/tests/order_book_tests.cpp)
+  target_link_libraries(quantcore_tests PRIVATE quantcore)
+  add_test(NAME quantcore_tests COMMAND quantcore_tests)
+endif()
